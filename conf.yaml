@@ -1,0 +1,55 @@
+#If docker doesnt work on WSL:  sudo chmod 666 /var/run/docker.sock
+
+mode: cuda #options: cuda, cpu
+models_path: models
+cuda_docker_arch: 120 #required for mode cuda
+cuda_version: 13.0 #required for mode cuda
+build_path: ik_build 
+ollama_port: 9292
+ik_conf_url: 'https://raw.githubusercontent.com/ikawrakow/ik_llama.cpp/main/docker'
+container_name: ik_ollama
+models:
+  "Qwen3SMALL":
+    gguf_url: https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/main/Qwen3.5-4B-Q4_K_M.gguf?download=true
+    mmproj_url: null
+    proxy: "http://127.0.0.1:9999"
+    config: >
+      --alias qwen3
+      --port 9999
+      --parallel 1
+      --webui llamacpp
+      --jinja
+      --ctx-size 20000
+      -b 1024
+      -ub 512
+      -ctk q8_0
+      -ctv q8_0
+      --no-mmap
+      -t 6
+      -fa on
+      --temp 0.6
+      --top-p 0.95
+      --top-k 20
+      --min-p 0
+  "Qwen3TINY":
+    gguf_url: https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/main/Qwen3.5-2B-UD-Q8_K_XL.gguf?download=true
+    mmproj_url: https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/main/mmproj-F16.gguf?download=true
+    proxy: "http://127.0.0.1:9999"
+    config: >
+      --alias qwen3
+      --port 9999
+      --parallel 1
+      --webui llamacpp
+      --jinja
+      --ctx-size 20000
+      -b 1024
+      -ub 512
+      -ctk q8_0
+      -ctv q8_0
+      --no-mmap
+      -t 6
+      -fa on
+      --temp 0.6
+      --top-p 0.95
+      --top-k 20
+      --min-p 0
