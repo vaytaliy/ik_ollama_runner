@@ -2,16 +2,18 @@
 
 mode: cuda #options: cuda, cpu
 models_path: models
-cuda_docker_arch: 120 #required for mode cuda
-cuda_version: 13.0 #required for mode cuda
+cuda_docker_arch: 120 #required for mode cuda (120 - 5XXX series gpu)
+cuda_version: '13.0.0' #required for mode cuda (nvidia-smi command to check ver)
 build_path: ik_build 
 ollama_port: 9292
 ik_conf_url: 'https://raw.githubusercontent.com/ikawrakow/ik_llama.cpp/main/docker'
 container_name: ik_ollama
 models:
-  "Qwen3SMALL":
-    gguf_url: https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/main/Qwen3.5-4B-Q4_K_M.gguf?download=true
-    mmproj_url: null
+  "Qwen27b":
+    llm_file_name: Qwen3.5-27B-UD-Q5_K_XL.gguf #optional, if llm_url is specified (If file was already downloaded, it won't be redownloaded)
+    mmproj_file_name: mmproj-F16.gguf #optional, if file already exists in models folder for vision models (If file was already downloaded, it won't be redownloaded)
+    llm_url: https://huggingface.co/unsloth/Qwen3.5-27B-GGUF/resolve/main/Qwen3.5-27B-UD-Q5_K_XL.gguf?download=true #optional: if llm_file_name is present
+    mmproj_url: https://huggingface.co/unsloth/Qwen3.5-27B-GGUF/resolve/main/mmproj-F16.gguf?download=true #optional, for vision models
     proxy: "http://127.0.0.1:9999"
     config: >
       --alias qwen3
@@ -19,11 +21,11 @@ models:
       --parallel 1
       --webui llamacpp
       --jinja
-      --ctx-size 20000
+      --ctx-size 30000
+      --chat-template-kwargs '{"enable_thinking":false}'
+      -ngl 40
       -b 1024
       -ub 512
-      -ctk q8_0
-      -ctv q8_0
       --no-mmap
       -t 6
       -fa on
@@ -31,9 +33,55 @@ models:
       --top-p 0.95
       --top-k 20
       --min-p 0
-  "Qwen3TINY":
-    gguf_url: https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/main/Qwen3.5-2B-UD-Q8_K_XL.gguf?download=true
-    mmproj_url: https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/main/mmproj-F16.gguf?download=true
+  "Qwen27b Opus distill":
+    llm_file_name: Qwen3.5-27B.Q5_K_M.gguf #optional, if llm_url is specified (If file was already downloaded, it won't be redownloaded)
+    proxy: "http://127.0.0.1:9999"
+    config: >
+      --alias qwen3
+      --port 9999
+      --webui llamacpp
+      --jinja
+      --ctx-size 35000
+      --ctx-checkpoints 256
+      --cache-ram -1
+      --threads 8
+      --threads-batch 16
+      -ngl 40
+      -b 1024
+      -ub 512
+      --no-mmap
+      -t 6
+      -fa on
+      --temp 0.6
+      --top-p 0.95
+      --top-k 20
+      --min-p 0
+  "Qwen27bq8":
+    llm_file_name: Qwen3.5-27B-UD-Q6_K_XL.gguf #optional, if llm_url is specified (If file was already downloaded, it won't be redownloaded)
+    mmproj_file_name: mmproj-F16.gguf #optional, if file already exists in models folder for vision models (If file was already downloaded, it won't be redownloaded)
+    proxy: "http://127.0.0.1:9999"
+    config: >
+      --port 9999    
+      --temp 1.0
+      --top-p 0.8
+      --top-k 20
+      --min-p 0.00
+      --webui llamacpp
+      -ngl 40
+      --alias qwen3
+      --jinja
+      --flash-attn on
+      --ctx-size 200000
+      --ctx-checkpoints 256
+      --cache-ram -1
+      --cache-type-k q4_0
+      --cache-type-v q4_0
+      --threads 8
+      --threads-batch 16
+      --no-mmap
+  "Qwen4bBF16":
+    llm_url: https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/main/Qwen3.5-4B-BF16.gguf?download=true #optional: if llm_file_name is present
+    mmproj_url: https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/main/mmproj-BF16.gguf?download=true #optional, for vision models
     proxy: "http://127.0.0.1:9999"
     config: >
       --alias qwen3
@@ -41,11 +89,11 @@ models:
       --parallel 1
       --webui llamacpp
       --jinja
-      --ctx-size 20000
+      --ctx-size 30000
+      --chat-template-kwargs '{"enable_thinking":false}'
+      -ngl 40
       -b 1024
       -ub 512
-      -ctk q8_0
-      -ctv q8_0
       --no-mmap
       -t 6
       -fa on

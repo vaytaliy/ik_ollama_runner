@@ -18,7 +18,7 @@ async def main(main_config: YamlMainConfig, app_dir):
             print(f"{model.model_name}: Model's GGUF not found in cache, downloading..")            
             download_dtl.append(
                 {'model': model.model_name, 
-                 'url': model.gguf_url, 
+                 'url': model.llm_url, 
                  'type': 'gguf'}
             )
         
@@ -77,9 +77,10 @@ async def main(main_config: YamlMainConfig, app_dir):
         print("Build files downloaded..")
 
     dockerfile_path = f"{app_dir}/{main_config.build_path}/{c.containerfile}"
+
     if main_config.mode == 'cuda':
         IkBuild.replace_image_args(dockerfile_path, main_config.cuda_docker_arch, main_config.cuda_version)
-    IkBuild.add_models(Path(app_dir) / Path(main_config.build_path) / Path(c.swap_yaml), models)
+    IkBuild.add_models(str(Path(app_dir) / Path(main_config.build_path) / Path(c.swap_yaml)), models)
 
     print("Building docker image..")
 
@@ -104,7 +105,8 @@ async def main(main_config: YamlMainConfig, app_dir):
         image=c.swap_docker_image, 
         container_name=main_config.container_name, 
         port=str(main_config.ollama_port), 
-        model_dir=f"{app_dir}/{main_config.models_path}"
+        model_dir=f"{app_dir}/{main_config.models_path}",
+        mode=main_config.mode
     )
 
 if __name__ == "__main__":

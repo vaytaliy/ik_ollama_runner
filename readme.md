@@ -1,19 +1,24 @@
-This script sets up convenient way to run LLMs through Docker pain free
-Add gguf files to desired folder and set up yaml config file
-UI is available through localhost:9292 
+This script sets up cpu optimized llama environment through Docker
+Tested on consumer grade hardware
+Add gguf model files to desired folder ('models' by default) and set up conf.yaml to add/delete and modify model configs
+UI is available through localhost:9292, alternatively can open llama ui by clicking on the model button in the models UI menu
 
+USAGE (any system):
 
-(Example of the config is available)
+python -m venv venv
+source venv/Scripts/activate
+pip install -r requirements.txt 
+python main.py
 
-USAGE (linux):
-Use the following command to do full set-up
+ 
+BUILD (executable Linux/WSL):
 
-dist/ik_ollama_runner
-
-
-BUILD:
-
+set up venv
 pip install -r requirements.txt
 pip install pyinstaller
 pyinstaller ik_ollama_runner.spec --clean --noconfirm
 cp conf.yaml dist/conf.yaml
+
+Use the following command to run:
+
+dist/ik_ollama_runner
